@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>StockAI | Stock Price Predictor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+
+    <nav class="navbar">
+
+        <div class="logo">
+            <div class="logo-icon">S</div>
+            <span>Stock<span class="highlight">AI</span></span>
+        </div>
+
+        <div class="nav-links">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#about">About</a>
+            <a href="#model">Model</a>
+        </div>
+
+    </nav>
+
+    <section class="hero" id="dashboard">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                AI POWERED STOCK ANALYSIS
+            </div>
+
+            <h1>
+                Stock Price
+                <span>Predictor</span>
+            </h1>
+
+            <p>
+                Analyze historical market data and generate
+                machine-learning based stock price predictions.
+            </p>
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    id="stockSymbol"
+                    placeholder="Enter ticker e.g. AAPL"
+                    value="AAPL"
+                >
+
+                <button id="predictBtn"
+                        onclick="predictStock()">
+
+                    Predict
+
+                </button>
+
+            </div>
+
+            <div class="examples">
+
+                Try:
+                <button onclick="setStock('AAPL')">AAPL</button>
+                <button onclick="setStock('TSLA')">TSLA</button>
+                <button onclick="setStock('MSFT')">MSFT</button>
+                <button onclick="setStock('GOOGL')">GOOGL</button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div id="loading" class="loading hidden">
+
+        <div class="spinner"></div>
+
+        <p>
+            Training machine learning model...
+        </p>
+
+    </div>
+
+    <div id="errorBox"
+         class="error-box hidden">
+
+    </div>
+
+    <main class="dashboard">
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="card-title">
+                    Current Price
+                </div>
+
+                <div class="card-value"
+                     id="currentPrice">
+                    —
+                </div>
+
+                <div class="card-sub">
+                    Latest available close
+                </div>
+
+            </div>
+
+
+            <div class="card prediction-card">
+
+                <div class="card-title">
+                    Predicted Price
+                </div>
+
+                <div class="card-value"
+                     id="predictedPrice">
+                    —
+                </div>
+
+                <div class="card-sub">
+                    ML prediction
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Expected Change
+                </div>
+
+                <div class="card-value"
+                     id="changePercent">
+                    —
+                </div>
+
+                <div class="card-sub">
+                    Predicted movement
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Model R² Score
+                </div>
+
+                <div class="card-value"
+                     id="r2Score">
+                    —
+                </div>
+
+                <div class="card-sub">
+                    Model evaluation
+                </div>
+
+            </div>
+
+        </div>
+
+        <section class="chart-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Price History
+                    </h2>
+
+                    <p>
+                        Last 60 trading sessions
+                    </p>
+
+                </div>
+
+                <div class="stock-name"
+                     id="stockName">
+                    —
+                </div>
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="stockChart"></canvas>
+
+            </div>
+
+        </section>
+
+        <section class="info-grid"
+                 id="model">
+
+            <div class="info-card">
+
+                <div class="info-icon">
+                    ML
+                </div>
+
+                <h3>
+                    Linear Regression
+                </h3>
+
+                <p>
+                    The system uses Linear Regression to learn
+                    relationships between historical stock prices
+                    and technical features.
+                </p>
+
+            </div>
+
+
+            <div class="info-card">
+
+                <div class="info-icon">
+                    60D
+                </div>
+
+                <h3>
+                    Historical Data
+                </h3>
+
+                <p>
+                    The model uses approximately two years of
+                    historical market data and displays the
+                    latest 60 trading sessions.
+                </p>
+
+            </div>
+
+
+            <div class="info-card">
+
+                <div class="info-icon">
+                    AI
+                </div>
+
+                <h3>
+                    Feature Engineering
+                </h3>
+
+                <p>
+                    Lag prices, moving averages and volatility
+                    are used as machine-learning features.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT -->
+
+        <section class="about"
+                 id="about">
+
+            <div>
+
+                <div class="badge">
+                    PROJECT INFORMATION
+                </div>
+
+                <h2>
+                    How does it work?
+                </h2>
+
+            </div>
+
+            <div class="steps">
+
+                <div class="step">
+
+                    <span>01</span>
+
+                    <div>
+
+                        <h3>
+                            Fetch Data
+                        </h3>
+
+                        <p>
+                            Historical stock prices are collected
+                            from Yahoo Finance.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="step">
+
+                    <span>02</span>
+
+                    <div>
+
+                        <h3>
+                            Train Model
+                        </h3>
+
+                        <p>
+                            Historical features are used to train
+                            a Linear Regression model.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="step">
+
+                    <span>03</span>
+
+                    <div>
+
+                        <h3>
+                            Predict
+                        </h3>
+
+                        <p>
+                            The trained model generates an estimated
+                            next closing price.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <div class="logo">
+            Stock<span class="highlight">AI</span>
+        </div>
+
+        <p>
+            AI Stock Price Predictor 
+        </p>
+
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}">
+    </script>
+
+</body>
+
+</html>
